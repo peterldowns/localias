@@ -44,14 +44,6 @@ go run github.com/peterldowns/localias/cmd/localias@latest --help
 go install github.com/peterldowns/localias/cmd/localias@latest
 ```
 
-#### Nix (flakes):
-```bash
-# run it
-nix run github:peterldowns/localias -- --help
-# install it
-nix profile install --refresh github:peterldowns/localias
-```
-
 #### Manually download binaries
 Visit [the latest Github release](https://github.com/peterldowns/localias/releases/latest) and pick the appropriate binary. Or, click one of the shortcuts here:
 - [darwin-amd64](https://github.com/peterldowns/localias/releases/latest/download/localias-darwin-amd64)
@@ -282,6 +274,22 @@ Flags:
 
 Use "localias [command] --help" for more information about a command.
 ```
+
+# Development
+
+Install [Mise](https://mise.jdx.dev/) and run these commands from the repository root.
+
+```bash
+mise trust
+mise install
+mise run build
+mise run test
+mise run lint
+```
+
+The build writes `bin/localias`. Use `mise tasks` to list all tasks, including
+`lint-fix` and `tidy`. To run tests for one package, use
+`mise run test -- ./pkg/config`.
 
 # Errata
 

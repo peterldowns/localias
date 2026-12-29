@@ -10,8 +10,7 @@ import (
 	"github.com/peterldowns/localias/pkg/wsl"
 )
 
-// These will be set at build time with ldflags, see Justfile for how they're
-// defined and passed.
+// The Mise build task sets these values with scripts/golang-ldflags.sh.
 var (
 	Version = "unknown" //nolint:gochecknoglobals
 	Commit  = "unknown" //nolint:gochecknoglobals
