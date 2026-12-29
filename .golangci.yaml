@@ -152,8 +152,6 @@ linters:
       - linters: [staticcheck]
         text: QF1008
     paths:
-      - ^/nix/store/.*
-      - .*/.toolchain-*/.*
       - vendor/*
 issues:
   max-issues-per-linter: 10000
@@ -170,6 +168,4 @@ formatters:
   exclusions:
     generated: lax
     paths:
-      - ^/nix/store/.*
-      - .*/.toolchain-*/.*
       - vendor/*

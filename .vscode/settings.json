@@ -3,10 +3,7 @@
     "**/.git": true,
     "**/.DS_Store": true,
     "**/__debug_bin": true,
-    ".go/": true,
-    ".toolchain": true,
     "bin": true,
-    "result": true,
     "tmp": true
   },
   "explorer.expandSingleFolderWorkspaces": true,
@@ -14,7 +11,7 @@
   "go.coverOnSingleTest": true,
   "go.coverOnSingleTestFile": true,
   "go.lintTool": "golangci-lint",
-  "go.lintFlags": ["--config=${workspaceFolder}/.golangci.yaml", "--fast", "--fix"],
+  "go.lintFlags": ["--config=${workspaceFolder}/.golangci.yaml", "--fast-only", "--fix"],
   "go.lintOnSave": "package",
   "go.testEnvVars": {},
   "go.testFlags": ["-tags", "manual"],
@@ -27,14 +24,10 @@
   "gopls": {
     "buildFlags": ["-tags", "manual"],
     "formatting.gofumpt": true,
-    "formatting.local": "github.com/peterldowns/example-nix-vscode-golang",
+    "formatting.local": "github.com/peterldowns/localias",
     "build.directoryFilters": []
   },
   "[go]": {
-    "editor.formatOnSave": true
-  },
-  "nix.formatterPath": "nixpkgs-fmt",
-  "[nix]": {
     "editor.formatOnSave": true
   }
 }

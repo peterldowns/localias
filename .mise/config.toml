@@ -1,0 +1,58 @@
+min_version = { soft = "2026.11.16" }
+
+[settings]
+experimental = true
+activate_aggressive = true
+locked = true
+minimum_release_age = "7d"
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
+
+# After changing pins, run MISE_LOCKED=0 mise lock <tool>, then mise install.
+[tools]
+# Put the managed linter ahead of any copy installed in GOBIN.
+golangci-lint = "2.0.2"
+go = "1.24.13"
+
+[env]
+_.path = ["./bin"]
+
+[tasks.build]
+description = "Build Localias (optionally pass an output path)"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+ldflags=$(./scripts/golang-ldflags.sh)
+go build -ldflags "$ldflags" -o "${1:-bin/localias}" ./cmd/localias
+'''
+
+[tasks.clean]
+description = "Remove built binaries"
+run = "rm -rf ./bin"
+
+[tasks.test]
+description = "Run Go tests with the race detector"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ $# -eq 0 ]; then
+  set -- ./...
+fi
+go test -race "$@"
+'''
+
+[tasks.lint]
+description = "Check Go code and tests without changing files"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+golangci-lint config verify --config .golangci.yaml
+golangci-lint run --config .golangci.yaml "$@"
+'''
+
+[tasks.lint-fix]
+description = "Apply available Go lint fixes"
+run = "mise run lint -- --fix"
+
+[tasks.tidy]
+description = "Tidy Go dependencies"
+run = "go mod tidy"

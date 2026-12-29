@@ -13,16 +13,12 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
     - uses: actions/checkout@v4
-    - name: setup-go
-      uses: actions/setup-go@v4
+    - uses: jdx/mise-action@v5
       with:
-        go-version: '1.22'
-        cache: true
-        cache-dependency-path: go.sum
+        version: "2026.11.16"
     - name: release-darwin-amd64
       run: |
-        ldflags=$(./scripts/golang-ldflags.sh)
-        CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags "$ldflags" -o ./bin/localias-darwin-amd64 ./cmd/localias
+        CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 mise run build -- bin/localias-darwin-amd64
         upload_url=$(./scripts/upsert-gh-release.sh)
         curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN}}" \
           -H "Content-Type: application/octet-stream" \
@@ -30,8 +26,7 @@ jobs:
           "$upload_url?name=localias-darwin-amd64&label=localias-darwin-amd64"
     - name: release-darwin-arm64
       run: |
-        ldflags=$(./scripts/golang-ldflags.sh)
-        CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "$ldflags" -o ./bin/localias-darwin-arm64 ./cmd/localias
+        CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 mise run build -- bin/localias-darwin-arm64
         upload_url=$(./scripts/upsert-gh-release.sh)
         curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
           -H "Content-Type: application/octet-stream" \
@@ -39,8 +34,7 @@ jobs:
           "$upload_url?name=localias-darwin-arm64&label=localias-darwin-arm64"
     - name: release-linux-arm64
       run: |
-        ldflags=$(./scripts/golang-ldflags.sh)
-        CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$ldflags" -o ./bin/localias-linux-arm64 ./cmd/localias
+        CGO_ENABLED=0 GOOS=linux GOARCH=arm64 mise run build -- bin/localias-linux-arm64
         upload_url=$(./scripts/upsert-gh-release.sh)
         curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
           -H "Content-Type: application/octet-stream" \
@@ -48,8 +42,7 @@ jobs:
           "$upload_url?name=localias-linux-arm64&label=localias-linux-arm64"
     - name: release-linux-amd64
       run: |
-        ldflags=$(./scripts/golang-ldflags.sh)
-        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$ldflags" -o ./bin/localias-linux-amd64 ./cmd/localias
+        CGO_ENABLED=0 GOOS=linux GOARCH=amd64 mise run build -- bin/localias-linux-amd64
         upload_url=$(./scripts/upsert-gh-release.sh)
         curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
           -H "Content-Type: application/octet-stream" \
