@@ -9,8 +9,10 @@ import (
 	"github.com/caddyserver/caddy/v2/caddyconfig/httpcaddyfile"
 	"github.com/hashicorp/mdns"
 	"github.com/miekg/dns"
+	"go.uber.org/zap"
 
 	"github.com/peterldowns/localias/pkg/config"
+	"github.com/peterldowns/localias/pkg/logging"
 )
 
 // multiservice implements the mdns.Zone interface, and will respond to dns
@@ -98,7 +100,11 @@ func newMDNSServer(entries []config.Entry) (*mdns.Server, error) {
 		if err != nil {
 			return nil, err
 		}
-		fmt.Printf("mDNS: serving %s (%s)\n", entry.Host(), ipStrings(baseIPs))
+		logging.Logger().Info(
+			"mDNS: serving",
+			zap.String("host", entry.Host()),
+			zap.String("ips", ipStrings(baseIPs)),
+		)
 		ms = append(ms, service)
 	}
 	return mdns.NewServer(&mdns.Config{Zone: ms})

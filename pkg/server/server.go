@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -10,10 +9,11 @@ import (
 	// enable all the default plugins and modules for caddy
 	_ "github.com/caddyserver/caddy/v2/modules/standard"
 
-	"github.com/fatih/color"
 	"github.com/hashicorp/mdns"
+	"go.uber.org/zap"
 
 	"github.com/peterldowns/localias/pkg/config"
+	"github.com/peterldowns/localias/pkg/logging"
 )
 
 func WaitForExitSignal() {
@@ -48,9 +48,9 @@ func (s *Server) StartMDNS() error {
 	var err error
 	s.MDNSServer, err = newMDNSServer(s.Config.Entries)
 	if err != nil {
-		warn := color.New(color.FgYellow, color.Italic)
-		fmt.Fprintln(os.Stderr, warn.Sprintf("failed to start mDNS server:"))
-		fmt.Fprintln(os.Stderr, warn.Sprint(err.Error()))
+		// An error, not a warning: a .local alias the user configured
+		// is not being served, so this stays visible under --quiet.
+		logging.Logger().Error("failed to start mDNS server", zap.Error(err))
 	}
 	return nil
 }

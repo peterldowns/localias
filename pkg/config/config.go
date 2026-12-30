@@ -15,6 +15,10 @@ import (
 type Config struct {
 	Path    string
 	Entries []Entry
+	// Quiet, when true, sets the shared localias/Caddy logger's level to
+	// ERROR in the generated config. It is a runtime option (set by
+	// `localias run --quiet`), not persisted to the config file.
+	Quiet bool
 }
 
 type Entry struct {
@@ -133,13 +137,22 @@ func (c Config) Caddyfile() string {
 	for _, entry := range c.Entries {
 		allowedMap += fmt.Sprintf("		%s 1\n", entry.Host())
 	}
+	// The `log` global option sets the level of Caddy's default logger,
+	// which localias also logs through after Load (see pkg/logging), so
+	// this one option quiets both Caddy runtime logs and localias server
+	// logs. When not quiet, no log option is emitted and the generated
+	// Caddyfile is unchanged.
+	logOption := ""
+	if c.Quiet {
+		logOption = "\n\tlog {\n\t\tlevel ERROR\n\t}"
+	}
 	global := fmt.Sprintf(strings.TrimSpace(`
 {
 	admin off
 	persist_config off
 	local_certs
 	ocsp_stapling off
-	storage file_system "%s"
+	storage file_system "%s"%s
 
 	pki {
 		ca local {
@@ -150,7 +163,7 @@ func (c Config) Caddyfile() string {
 	}
 
 }
-`), path)
+`), path, logOption)
 	blocks := []string{global}
 	for _, x := range c.Entries {
 		blocks = append(blocks, x.Caddyfile())
