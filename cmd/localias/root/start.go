@@ -1,13 +1,13 @@
 package root
 
 import (
-	"fmt"
-
 	"github.com/spf13/cobra"
+	"go.uber.org/zap"
 
 	"github.com/peterldowns/localias/cmd/localias/shared"
 	"github.com/peterldowns/localias/pkg/config"
 	"github.com/peterldowns/localias/pkg/daemon"
+	"github.com/peterldowns/localias/pkg/logging"
 )
 
 var startCmd = &cobra.Command{ //nolint:gochecknoglobals
@@ -29,7 +29,10 @@ func startImpl(_ *cobra.Command, _ []string) error {
 		return err
 	}
 	if existing != nil {
-		fmt.Printf("replacing existing daemon on pid %d\n", existing.Pid)
+		logging.Logger().Info(
+			"replacing existing daemon",
+			zap.Int("pid", existing.Pid),
+		)
 	}
 	// Apply the config to /etc/hosts
 	hctl := shared.Controller()

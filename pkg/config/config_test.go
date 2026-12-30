@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/peterldowns/testy/assert"
@@ -98,4 +99,28 @@ func TestImport(t *testing.T) {
 		{Alias: "c", Port: 4},
 	}
 	assert.Equal(t, expected, cfg.Entries)
+}
+
+func TestCaddyfileQuiet(t *testing.T) {
+	t.Parallel()
+	cfg := &Config{
+		Entries: []Entry{
+			{Alias: "secure.test", Port: 9000},
+			{Alias: "alias.local", Port: 9001},
+		},
+	}
+	defaultCaddyfile := cfg.Caddyfile()
+	assert.False(t, strings.Contains(defaultCaddyfile, "level ERROR"))
+
+	cfg.Quiet = true
+	quietCaddyfile := cfg.Caddyfile()
+	logOption := "\n\tlog {\n\t\tlevel ERROR\n\t}"
+	assert.True(t, strings.Contains(quietCaddyfile, logOption))
+	// Quiet only adds the log option; the rest of the generated
+	// Caddyfile is byte-identical to the default.
+	assert.Equal(
+		t,
+		defaultCaddyfile,
+		strings.Replace(quietCaddyfile, logOption, "", 1),
+	)
 }
